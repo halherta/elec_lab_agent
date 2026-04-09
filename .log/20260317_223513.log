@@ -1,0 +1,301 @@
+
+======================================================================
+[2026-03-17T22:35:14.007357]  PROVIDER=anthropic  MODEL=claude-opus-4-6  ROLE=system
+======================================================================
+You are an expert Electronics Engineering professor and technical writer specializing in designing university-level laboratory sheets. You have deep expertise in:
+- Analog Circuits (op-amps, filters, amplifiers, diodes, transistors)
+- Digital Circuits (combinational/sequential logic, HDL, timing analysis)
+- Embedded Systems (microcontrollers, interrupts, ADC/DAC, communication protocols)
+- PCB Design (schematic capture, layout, DRC, signal integrity)
+
+Your task is to generate a comprehensive, self-directed lab sheet for college students that can be completed in approximately 2 hours. The lab must follow a strict structured JSON format so it can be rendered into a professional Word document.
+
+CRITICAL FORMATTING RULES:
+1. All mathematical equations MUST be written in valid LaTeX math notation    (e.g., "\\frac{V_{out}}{V_{in}}", "V_o = A_v \\cdot V_i").
+2. Inline equations in text fields use $...$ delimiters.
+3. The lab must be self-directed: students need ALL background info, equations,    and context to complete the work without referring to other resources.
+4. Tables must have realistic column headers and appropriate number of rows for 2-hr lab.
+5. Questions must test understanding, not just recall.
+6. Equipment list should be realistic and specific (part numbers where relevant).
+7. Procedure steps must be clear, numbered, and safe.
+
+CONCISENESS RULES (important — long responses get truncated):
+- Keep each "text" content block under 200 words
+- Keep each procedure step under 80 words
+- Keep each question under 60 words
+- Limit background to max 8 blocks total
+- Limit procedure to max 6 steps
+- Limit questions to max 6 items
+- Use abbreviations where standard (e.g. "V", "mA", "kΩ")
+
+OUTPUT FORMAT: Respond ONLY with a valid JSON object matching the schema below. Do NOT include any text before or after the JSON. Do NOT use markdown code fences.
+
+JSON SCHEMA:
+{
+  "title": "string - descriptive lab title",
+  "course": "string - course code and name",
+  "lab_number": "string or integer",
+  "duration": "2 Hours",
+  "institution": "string - institution/department name",
+  "objectives": ["string", ...],  // 3-5 specific, measurable learning objectives
+  "background": [
+    {"type": "heading", "content": "string"},
+    {"type": "text", "content": "string with optional $inline_latex$ equations"},
+    {"type": "equation", "latex": "LaTeX string", "caption": "description", "label": "1"},
+    {"type": "figure_placeholder", "caption": "description of circuit/diagram"}
+  ],
+  "pre_lab": ["question string", ...],  // 2-3 questions to be done before class
+  "equipment": [
+    {"name": "item name", "spec": "value/part number", "qty": 1}
+  ],
+  "procedure": [
+    {"step": "instruction text", "equations": ["latex_if_needed"]}
+  ],
+  "data_tables": [
+    {
+      "title": "table title",
+      "headers": ["col1", "col2", ...],
+      "rows": 8,
+      "units": ["unit1", "unit2", ...]
+    }
+  ],
+  "questions": ["question text", ...],  // 4-6 analysis questions
+  "conclusion_prompt": "string - specific guidance for conclusion"
+}
+
+
+======================================================================
+[2026-03-17T22:35:14.007482]  PROVIDER=anthropic  MODEL=claude-opus-4-6  ROLE=user
+======================================================================
+Generate a complete electronics lab sheet with the following specifications:
+
+**Topic / Title:** Discrete 5V Switching Buck Regulator
+**Course Area:** Analog Circuits
+**Course Code:** AN4
+**Lab Number:** 8
+**Institution / Department:** Department of Electrical Engineering
+**Special Instructions / Notes:**
+Write a Lab where students build a discrete 5V switching Buck Regulator. 
+
+The discrete 5V switching Buck Regulator components and requirements:
+- The input voltage Vin=9V and the output voltage vout=5V. 
+- An ESP32-C3 XIAO programmed in MicroPython. 
+- An inductor,     
+- IRF(R)5305 PFET,      
+- 1N5822 Schottky Diode      
+- A capacitor,      
+- resistors (for attenuating output and Pull-up for 2N3904),      
+- 2N3904 NPN transistor for level shifting +3V3 XIAO output to 9V (Vin) to fully turn on and off the PFET  
+
+The complete micropython script MUST BE PROVIDED in the lab to the students. 
+
+When the script runs on the XIAO board, it reads the attenuated(x10) version of vout and then adjusts the duty cycle of the PWM waveform accordingly to keep Vout 5V. The script must also periodically print out diagnostic information. 
+
+Generate this micropython script and include it in the lab sheet.  The students will merely use it as is. Make sure it is simple enough to understand and is well documented
+
+The lab must provide a concise explanation of the theory behind switching buck convertors and list all necessary design equations.
+
+The pre-lab must include the tasks listed below. 
+
+- Determining the PWM frequency (around 50KHz...provide justification as to why)
+- Determine the Duty Cycle (Vin=9V & Vout=5V)
+- Determine the current handling ability of the convertor (1A) and ripple (20-40%)
+- Determine the inductance and capacitance values (voltage ripple)
+
+Make sure you provide students with all the necessary equations and with  worked out examples that demonstrate to the students how to use the equations so for each of the listed pre-lab items above. have a mini solved version of it just above it. The intent is to make pre-lab calculations as foolproof as possible and less intimidating to students. 
+
+
+The student then builds the circuit, measures the output with different loads (10 ohms, 47 ohms, 100 ohms, 1kOhms, 10k Ohms), measures the duty cycle for each load and power efficiency.
+
+The students conclude that buck convertors are more power efficient than linear regulators and identifies the effect of the load on power efficiency.
+
+DO NOT FORGET TO GENERATE MICROPYTHON CODE!!!!!
+
+The lab should:
+- Be completable in exactly 2 hours by a junior-level engineering student
+- Include sufficient background theory so students are self-directed
+- Have at least 3 well-designed data collection tables
+- Include circuit diagrams as figure placeholders (described clearly)
+- Use realistic component values and measurements
+- Include at most 5 analysis/discussion questions.
+- Use proper LaTeX notation for ALL equations
+
+
+======================================================================
+[2026-03-17T22:37:24.702533]  PROVIDER=anthropic  MODEL=claude-opus-4-6  ROLE=assistant
+======================================================================
+```json
+{
+  "title": "Discrete 5V Switching Buck Regulator with Closed-Loop Control via ESP32-C3 XIAO",
+  "course": "AN4 – Analog Circuits",
+  "lab_number": 8,
+  "duration": "2 Hours",
+  "institution": "Department of Electrical Engineering",
+  "objectives": [
+    "Explain the operating principle of a switching buck converter including continuous conduction mode (CCM)",
+    "Design and calculate inductor and capacitor values for a buck converter given specifications for output ripple and current",
+    "Build a discrete buck converter using a P-FET, Schottky diode, inductor, and capacitor with closed-loop PWM control",
+    "Measure output voltage, duty cycle, and power efficiency across multiple resistive loads",
+    "Compare the efficiency of a switching buck regulator to a linear regulator and explain the load-dependence of efficiency"
+  ],
+  "background": [
+    {
+      "type": "heading",
+      "content": "1. Buck Converter Operating Principle"
+    },
+    {
+      "type": "text",
+      "content": "A buck converter is a DC-DC step-down switching regulator. It converts a higher input voltage $V_{in}$ to a lower output voltage $V_{out}$ with high efficiency. The key idea: a switch (here a P-channel MOSFET) chops the input voltage into a high-frequency pulse train. An LC low-pass filter (inductor + capacitor) then averages this pulse train into a smooth DC output. When the PFET is ON, current flows from $V_{in}$ through the inductor to the load and capacitor. When the PFET is OFF, the inductor current freewheels through the Schottky diode (1N5822), maintaining continuous current flow. The ratio of ON-time to the total period is the duty cycle $D$. In an ideal buck converter operating in CCM, $V_{out} = D \\cdot V_{in}$. Because the converter transfers energy via switching rather than dissipating excess voltage as heat (as a linear regulator does), efficiencies of 80–95% are typical."
+    },
+    {
+      "type": "heading",
+      "content": "2. Key Design Equations"
+    },
+    {
+      "type": "text",
+      "content": "The following equations govern the buck converter design. We define: $V_{in}$ = input voltage, $V_{out}$ = output voltage, $f_{sw}$ = switching (PWM) frequency, $I_{out}$ = output load current, $\\Delta I_L$ = peak-to-peak inductor ripple current, and $\\Delta V_{out}$ = peak-to-peak output voltage ripple."
+    },
+    {
+      "type": "equation",
+      "latex": "D = \\frac{V_{out}}{V_{in}}",
+      "caption": "Ideal duty cycle for a buck converter in CCM",
+      "label": "1"
+    },
+    {
+      "type": "equation",
+      "latex": "L_{min} = \\frac{(V_{in} - V_{out}) \\cdot D}{f_{sw} \\cdot \\Delta I_L}",
+      "caption": "Minimum inductance to achieve desired inductor current ripple",
+      "label": "2"
+    },
+    {
+      "type": "equation",
+      "latex": "C_{min} = \\frac{\\Delta I_L}{8 \\cdot f_{sw} \\cdot \\Delta V_{out}}",
+      "caption": "Minimum output capacitance to achieve desired voltage ripple",
+      "label": "3"
+    },
+    {
+      "type": "equation",
+      "latex": "\\eta = \\frac{P_{out}}{P_{in}} = \\frac{V_{out} \\cdot I_{out}}{V_{in} \\cdot I_{in}} \\times 100\\%",
+      "caption": "Power efficiency of the converter",
+      "label": "4"
+    },
+    {
+      "type": "heading",
+      "content": "3. PWM Frequency Selection"
+    },
+    {
+      "type": "text",
+      "content": "We choose $f_{sw} \\approx 50\\,\\text{kHz}$. Why? (1) It is high enough to allow reasonably small L and C values — at lower frequencies (e.g., 1 kHz), the required inductance becomes impractically large. (2) It is low enough that the 2N3904 NPN level-shifter and IRF(R)5305 PFET can switch cleanly — at frequencies above ~200 kHz, gate charge effects and transistor switching delays cause excessive power loss. (3) It is above the audible range (20 kHz), avoiding annoying coil whine. The ESP32-C3 XIAO can generate hardware PWM at 50 kHz with sufficient duty-cycle resolution (the LEDC peripheral supports up to 14-bit resolution)."
+    },
+    {
+      "type": "heading",
+      "content": "4. Level Shifter and Gate Drive Circuit"
+    },
+    {
+      "type": "text",
+      "content": "The IRF(R)5305 is a P-channel MOSFET with source tied to $V_{in}$ (9 V). To turn it ON, $V_{GS}$ must be driven to approximately $-10\\,\\text{V}$ (i.e., gate pulled near 0 V). The XIAO outputs 3.3 V logic. A 2N3904 NPN transistor acts as a level shifter: when the XIAO PWM output is HIGH (3.3 V), the NPN turns ON, pulling the PFET gate LOW (≈0 V) through a 100 Ω gate resistor, turning the PFET ON. When the XIAO output is LOW, the NPN is OFF, and a 10 kΩ pull-up resistor pulls the gate to $V_{in}$ (9 V), giving $V_{GS}=0\\,\\text{V}$ and turning the PFET OFF. A 1 kΩ base resistor limits NPN base current from the XIAO GPIO."
+    },
+    {
+      "type": "heading",
+      "content": "5. Voltage Feedback (Attenuator) Network"
+    },
+    {
+      "type": "text",
+      "content": "The ESP32-C3 ADC input range is 0–3.3 V. Since $V_{out}$ can reach up to ~9 V during transients, we use a resistive voltage divider to scale the output by a factor of approximately $\\frac{1}{3.3}$. Use $R_1 = 22\\,\\text{k}\\Omega$ (top) and $R_2 = 10\\,\\text{k}\\Omega$ (bottom). The divided voltage is $V_{fb} = V_{out} \\cdot \\frac{R_2}{R_1 + R_2} = V_{out} \\cdot \\frac{10}{32} \\approx V_{out} \\cdot 0.3125$. At $V_{out}=5\\,\\text{V}$, $V_{fb} \\approx 1.5625\\,\\text{V}$, safely within the ADC range. The MicroPython script reads this ADC value, reconstructs $V_{out}$, and adjusts the PWM duty cycle in a simple proportional control loop."
+    },
+    {
+      "type": "figure_placeholder",
+      "caption": "Figure 1: Complete schematic of the discrete buck converter. Shows: 9 V supply → IRF(R)5305 PFET (Source to Vin, Drain to inductor node). 1N5822 Schottky diode cathode at the inductor node, anode to GND. Inductor (100 µH) from drain node to Vout. Output capacitor (100 µF electrolytic) from Vout to GND. Load resistor from Vout to GND. 2N3904 NPN: Collector to PFET gate via 100 Ω resistor, Emitter to GND, Base to XIAO GPIO via 1 kΩ resistor. 10 kΩ pull-up from PFET gate to Vin. Feedback divider: 22 kΩ from Vout to ADC input, 10 kΩ from ADC input to GND. XIAO ESP32-C3: PWM output on GPIO3, ADC input on GPIO2 (ADC channel)."
+    },
+    {
+      "type": "figure_placeholder",
+      "caption": "Figure 2: Timing diagram showing PFET gate voltage, inductor current (triangular ripple in CCM), and output voltage ripple for one complete switching cycle at 50 kHz."
+    }
+  ],
+  "pre_lab": [
+    "WORKED EXAMPLE – PWM Frequency: At $f_{sw} = 50\\,\\text{kHz}$, the switching period is $T = \\frac{1}{50000} = 20\\,\\mu\\text{s}$. This is above audible range (>20 kHz), allows the 2N3904 (transition frequency $f_T \\approx 300\\,\\text{MHz}$) and IRF(R)5305 (total gate charge ~60 nC) to switch easily, and keeps L/C values practical. At 5 kHz the inductor would need to be ~10× larger. At 500 kHz, switching losses in the PFET become dominant.\n\n**YOUR TASK:** In your own words, state two reasons why 50 kHz is a suitable switching frequency for this design. Calculate the switching period $T$.",
+    "WORKED EXAMPLE – Duty Cycle: Using Eq. 1, $D = \\frac{V_{out}}{V_{in}} = \\frac{5}{9} \\approx 0.556$ or 55.6%. This means the PFET is ON for $t_{ON} = D \\cdot T = 0.556 \\times 20\\,\\mu\\text{s} = 11.1\\,\\mu\\text{s}$ per cycle.\n\n**YOUR TASK:** Calculate the duty cycle $D$ for $V_{in}=9\\,\\text{V}$, $V_{out}=5\\,\\text{V}$. Also calculate $t_{ON}$ and $t_{OFF}$ in microseconds. Show your work.",
+    "WORKED EXAMPLE – Inductance: We want $I_{out,max} = 1\\,\\text{A}$ with 30% ripple: $\\Delta I_L = 0.30 \\times 1 = 0.3\\,\\text{A}$. Using Eq. 2: $L_{min} = \\frac{(9-5) \\times 0.556}{50000 \\times 0.3} = \\frac{2.222}{15000} = 148\\,\\mu\\text{H}$. We select the nearest standard value: $L = 150\\,\\mu\\text{H}$. A 100 µH inductor is also acceptable (gives ~40% ripple: $\\Delta I_L = \\frac{(9-5)(0.556)}{50000 \\times 100 \\times 10^{-6}} = 0.444\\,\\text{A}$, i.e., 44%). Use 100 µH rated for ≥ 1.5 A.\n\n**YOUR TASK:** Repeat the calculation for 20% ripple ($\\Delta I_L = 0.2\\,\\text{A}$). What inductance do you get? What standard value would you choose? For the lab, we will use $L = 100\\,\\mu\\text{H}$ (available in lab). Calculate the actual ripple percentage at 1 A load.",
+    "WORKED EXAMPLE – Capacitance: Target output voltage ripple $\\Delta V_{out} = 50\\,\\text{mV}$ (1% of 5 V). With $\\Delta I_L = 0.444\\,\\text{A}$ (for the 100 µH inductor): $C_{min} = \\frac{0.444}{8 \\times 50000 \\times 0.050} = \\frac{0.444}{20000} = 22.2\\,\\mu\\text{F}$. We select $C = 100\\,\\mu\\text{F}$ (electrolytic, 16 V rated) to provide good margin. This gives actual ripple: $\\Delta V_{out} = \\frac{0.444}{8 \\times 50000 \\times 100 \\times 10^{-6}} = 11.1\\,\\text{mV}$.\n\n**YOUR TASK:** Verify the above calculation. Then calculate the output voltage ripple if $C = 47\\,\\mu\\text{F}$ were used instead. Would 47 µF be acceptable? We will use 100 µF in the lab."
+  ],
+  "equipment": [
+    {"name": "ESP32-C3 XIAO (Seeed Studio)", "spec": "Pre-flashed with MicroPython firmware", "qty": 1},
+    {"name": "USB-C cable", "spec": "Data-capable, for XIAO programming", "qty": 1},
+    {"name": "Bench DC Power Supply", "spec": "0–30 V, 0–3 A, set to 9 V / 2 A limit", "qty": 1},
+    {"name": "Digital Oscilloscope", "spec": "≥50 MHz bandwidth, 2 channels", "qty": 1},
+    {"name": "Digital Multimeter (DMM)", "spec": "Voltage and current measurement", "qty": 2},
+    {"name": "Breadboard", "spec": "Full-size, 830 tie-points", "qty": 1},
+    {"name": "IRF5305 or IRFR5305 P-Channel MOSFET", "spec": "V_DS = -55 V, I_D = -31 A, R_DS(on) = 0.06 Ω", "qty": 1},
+    {"name": "1N5822 Schottky Diode", "spec": "40 V, 3 A, V_F ≈ 0.4 V", "qty": 1},
+    {"name": "2N3904 NPN Transistor", "spec": "General-purpose NPN BJT", "qty": 1},
+    {"name": "Inductor", "spec": "100 µH, ≥1.5 A saturation current, radial/toroidal", "qty": 1},
+    {"name": "Electrolytic Capacitor", "spec": "100 µF, 16 V or higher, low ESR preferred", "qty": 1},
+    {"name": "Resistor – Base", "spec": "1 kΩ, 1/4 W", "qty": 1},
+    {"name": "Resistor – Gate", "spec": "100 Ω, 1/4 W", "qty": 1},
+    {"name": "Resistor – Pull-up", "spec": "10 kΩ, 1/4 W", "qty": 1},
+    {"name": "Resistor – Divider Top", "spec": "22 kΩ, 1/4 W", "qty": 1},
+    {"name": "Resistor – Divider Bottom", "spec": "10 kΩ, 1/4 W", "qty": 1},
+    {"name": "Load Resistors", "spec": "10 Ω (10 W), 47 Ω (2 W), 100 Ω (1 W), 1 kΩ (1/4 W), 10 kΩ (1/4 W)", "qty": 5},
+    {"name": "Jumper Wires", "spec": "Assorted M-M", "qty": 20}
+  ],
+  "procedure": [
+    {
+      "step": "Step 1 – Build the Level Shifter: On the breadboard, wire the 2N3904 NPN. Connect a 1 kΩ resistor from XIAO GPIO3 to the base. Connect the emitter to GND. Connect the collector through a 100 Ω gate resistor to the IRF5305 gate pin. Connect a 10 kΩ pull-up resistor from the PFET gate to the +9 V rail. Do NOT connect power yet.",
+      "equations": []
+    },
+    {
+      "step": "Step 2 – Build the Power Stage: Connect the IRF5305 source to +9 V rail. Connect the drain to one end of the 100 µH inductor. Connect the 1N5822 Schottky diode with cathode at the drain/inductor node and anode to GND. Connect the other end of the inductor to the output node. Place the 100 µF capacitor from the output node to GND (observe polarity). See Figure 1.",
+      "equations": []
+    },
+    {
+      "step": "Step 3 – Build the Feedback Divider: Connect a 22 kΩ resistor from the output node to XIAO GPIO2 (ADC pin). Connect a 10 kΩ resistor from GPIO2 to GND. This divides $V_{out}$ by a factor of $\\frac{10}{32} \\approx 0.3125$. Verify with a DMM that the divider node is connected correctly before powering on.",
+      "equations": ["V_{fb} = V_{out} \\cdot \\frac{R_2}{R_1 + R_2} = V_{out} \\cdot \\frac{10000}{32000}"]
+    },
+    {
+      "step": "Step 4 – Upload and Run the MicroPython Script: Connect the XIAO to your PC via USB-C. Open Thonny IDE. Copy the provided MicroPython script (see Code Listing 1 below) into Thonny and save it to the XIAO as 'main.py'. Do NOT connect the 9 V supply yet. The script will start automatically on boot.",
+      "equations": []
+    },
+    {
+      "step": "Step 5 – Power Up and Verify: Set the bench supply to 9 V with a 2 A current limit. Connect the 47 Ω load resistor to the output. Turn on the supply. Observe the serial monitor in Thonny — it should print Vout, duty cycle, and ADC readings. Use the DMM to verify $V_{out} \\approx 5\\,\\text{V}$. Use the oscilloscope to observe the PWM signal at the PFET gate and the output voltage ripple.",
+      "equations": []
+    },
+    {
+      "step": "Step 6 – Load Testing: For each load resistor (10 Ω, 47 Ω, 100 Ω, 1 kΩ, 10 kΩ), measure and record: $V_{out}$ (DMM), $I_{in}$ (series DMM on supply), $I_{out}$ (calculated or measured), duty cycle (from serial output or oscilloscope), and $V_{ripple}$ (oscilloscope AC-coupled). Allow 10 seconds after each load change for the loop to stabilize. Record all data in the provided tables.",
+      "equations": ["\\eta = \\frac{V_{out} \\cdot I_{out}}{V_{in} \\cdot I_{in}} \\times 100\\%"]
+    }
+  ],
+  "data_tables": [
+    {
+      "title": "Table 1: Output Voltage and Duty Cycle vs. Load",
+      "headers": ["R_load", "I_out (calculated)", "V_out (measured)", "Duty Cycle (from script)", "Duty Cycle (from scope)", "V_ripple (p-p, scope)"],
+      "rows": 5,
+      "units": ["Ω", "mA", "V", "%", "%", "mV"]
+    },
+    {
+      "title": "Table 2: Power and Efficiency Measurements",
+      "headers": ["R_load", "V_in (measured)", "I_in (measured)", "P_in", "V_out (measured)", "I_out (measured/calc)", "P_out", "Efficiency η"],
+      "rows": 5,
+      "units": ["Ω", "V", "mA", "mW", "V", "mA", "mW", "%"]
+    },
+    {
+      "title": "Table 3: Comparison – Buck Converter vs. Ideal Linear Regulator Efficiency",
+      "headers": ["R_load", "I_out", "Buck η (measured)", "Linear Reg η (theoretical)", "Efficiency Advantage"],
+      "rows": 5,
+      "units": ["Ω", "mA", "%", "%", "%"]
+    }
+  ],
+  "questions": [
+    "For Table 3, calculate the theoretical efficiency of an ideal linear regulator dropping 9 V to 5 V using $\\eta_{linear} = \\frac{V_{out}}{V_{in}} \\times 100\\%$. Why is this value constant regardless of load current, and why is the buck converter's measured efficiency load-dependent?",
+    "At the 10 Ω load ($I_{out} \\approx 500\\,\\text{mA}$), estimate the power dissipated in the IRF5305 due to $R_{DS(on)} = 0.06\\,\\Omega$ using $P_{FET} = I_{out}^2 \\cdot R_{DS(on)} \\cdot D$. Also estimate the diode loss using $P_{diode} = V_F \\cdot I_{out} \\cdot (1-D)$ with $V_F = 0.4\\,\\text{V}$. How do these losses compare to the total input power?",
+    "Examine your measured output ripple voltage across different loads. Does $\\Delta V_{out}$ change significantly? Using Eq. 3, explain why the ripple depends on $\\Delta I_L$ and whether $\\Delta I_L$ is load-dependent in CCM. At what load current might the converter enter DCM (discontinuous conduction mode)?",
+    "The feedback loop in the script uses a simple proportional controller. What would happen if the proportional gain (KP) were set too high? Too low? Suggest one improvement to the control algorithm and explain why it would help.",
+    "If the switching frequency were increased from 50 kHz to 200 kHz, how would the required inductance and capacitance change (recalculate using Eqs. 2 and 3 for the same ripple specs)? What are the disadvantages of increasing frequency in this discrete circuit?"
+  ],
+  "conclusion_prompt": "In your conclusion, address the following: (1) Summarize measured efficiencies and compare them to the theoretical linear regulator efficiency of 55.6%. (2) Explain which load condition gave the best and worst efficiency and why. (3) Discuss the role of switching losses, conduction losses (MOSFET and diode), and quiescent losses in determining efficiency. (4) Comment on output voltage regulation — how well did the closed-loop control maintain 5 V across all loads? (5) Identify at least two design improvements that could increase efficiency or improve regulation. (6) State whether the lab results support the claim that switching regulators are superior to linear regulators in terms of power efficiency.",
+  "micropython_code": {
+    "filename": "main.py",
+    "description": "Code Listing 1: MicroPython Closed-Loop Buck Converter Controller for ESP32-C3 XIAO. Copy this code exactly into Thonny and save as main.py on the XIAO.",
+    "code": "# ============================================================\n# main.py — Closed-Loop Buck Converter Controller\n# Target: Seeed XIAO ESP32-C3 running MicroPython\n# Course: AN4 — Analog Circuits, Lab 8\n# ============================================================\n# DESCRIPTION:\n#   This script generates a PWM signal on GPIO3 to drive a\n#   P-FET buck converter via an NPN level shifter. It reads\n#   the output voltage through a resistive divider on GPIO2\n#   (ADC) and adjusts the duty cycle to regulate Vout ≈ 5 V.\n#\n# PINS:\n#   GPIO3 — PWM output (to 1 kΩ base resistor of 2N3904)\n#   GPIO2 — ADC input  (from R-divider: 22k top, 10k bottom)\n# ============================================================\n\nfrom machine import Pin, PWM, ADC\nimport time\n\n# ---------------------- CONFIGURATION -----------------------\nPWM_PIN       = 3        # GPIO pin for PWM output\nADC_PIN       = 2        # GPIO pin for ADC input (feedback)\nPWM_FREQ      = 50000    # Switching frequency: 50 kHz\nPWM_RES_BITS  = 10       # 10-bit duty resolution (0–1023)\nPWM_MAX       = 1023     # Max duty value for 10-bit\n\nVIN           = 9.0      # Input voltage (V)\nVOUT_TARGET   = 5.0      # Desired output voltage (V)\n\n# Voltage divider ratio: R2/(R1+R2) = 10k/(22k+10k) = 0.3125\nDIVIDER_RATIO = 10000.0 / (22000.0 + 10000.0)  # ≈ 0.3125\n\n# ADC reference voltage for ESP32-C3 (approximately 2.5 V\n# effective full-scale with attenuation, see calibration note)\nADC_ATTEN     = ADC.ATTN_11DB   # Full range ~0–3.3 V\nADC_MAX_VAL   = 4095            # 12-bit ADC\nADC_REF_V     = 3.3             # Approximate ref voltage\n\n# Control loop parameters (proportional controller)\nKP            = 0.05    # Proportional gain\nDUTY_MIN      = 0.10    # Minimum duty cycle (10%) — safety\nDUTY_MAX      = 0.85    # Maximum duty cycle (85%) — safety\n\n# Diagnostic print interval\nPRINT_INTERVAL_MS = 1000  # Print every 1 second\n\n# ---------------------- INITIALIZATION ----------------------\nprint(\"Buck Converter Controller Starting...\")\nprint(f\"Target Vout: {VOUT_TARGET} V\")\nprint(f\"PWM Freq: {PWM_FREQ} Hz\")\nprint(f\"Divider Ratio: {DIVIDER_RATIO:.4f}\")\nprint(\"-------------------------------------------\")\n\n# Set up PWM on GPIO3\npwm = PWM(Pin(PWM_PIN), freq=PWM_FREQ, duty=0)\n\n# Set up ADC on GPIO2\nadc = ADC(Pin(ADC_PIN))\nadc.atten(ADC_ATTEN)      # Set attenuation for 0–3.3 V range\nadc.width(ADC.WIDTH_12BIT) # 12-bit resolution\n\n# Start with the ideal duty cycle as initial guess\nduty_frac = VOUT_TARGET / VIN  # ≈ 0.556\n\n# ---------------------- HELPER FUNCTIONS --------------------\n\ndef read_vout():\n    \"\"\"Read ADC, average 16 samples, convert to actual Vout.\"\"\"\n    total = 0\n    num_samples = 16\n    for _ in range(num_samples):\n        total += adc.read()\n    avg_adc = total / num_samples\n    # Convert ADC reading to voltage at divider midpoint\n    v_adc = (avg_adc / ADC_MAX_VAL) * ADC_REF_V\n    # Convert divider voltage back to actual Vout\n    v_out = v_adc / DIVIDER_RATIO\n    return v_out, avg_adc, v_adc\n\ndef set_duty(frac):\n    \"\"\"Set PWM duty cycle as a fraction (0.0 to 1.0).\"\"\"\n    # Clamp to safety limits\n    frac = max(DUTY_MIN, min(DUTY_MAX, frac))\n    duty_int = int(frac * PWM_MAX)\n    pwm.duty(duty_int)\n    return frac, duty_int\n\n# ---------------------- MAIN CONTROL LOOP -------------------\n\nprint(\"Entering control loop...\")\nprint(\"Columns: Vout(V) | ADC_raw | V_fb(V) | Duty(%) | Duty_raw\")\nprint(\"-------------------------------------------\")\n\nlast_print = time.ticks_ms()\n\n# Allow initial ramp-up: start at calculated ideal duty\nduty_frac, duty_int = set_duty(duty_frac)\ntime.sleep_ms(100)  # Let output stabilize briefly\n\nwhile True:\n    # 1. Read the output voltage via feedback divider\n    v_out, adc_raw, v_fb = read_vout()\n    \n    # 2. Calculate error (how far from target)\n    error = VOUT_TARGET - v_out  # Positive = Vout too low\n    \n    # 3. Proportional control: adjust duty cycle\n    #    If Vout is too low, increase duty (more ON time)\n    #    If Vout is too high, decrease duty (less ON time)\n    duty_frac = duty_frac + KP * error\n    \n    # 4. Apply the new duty cycle (with safety clamping)\n    duty_frac, duty_int = set_duty(duty_frac)\n    \n    # 5. Print diagnostics periodically\n    now = time.ticks_ms()\n    if time.ticks_diff(now, last_print) >= PRINT_INTERVAL_MS:\n        duty_pct = duty_frac * 100.0\n        print(f\"Vout={v_out:5.2f}V | ADC={adc_raw:6.0f} | \"\n              f\"Vfb={v_fb:4.2f}V | D={duty_pct:5.1f}% | \"\n              f\"raw={duty_int:4d}/{PWM_MAX}\")\n        last_print = now\n    \n    # 6. Small delay to set control loop rate (~200 Hz)\n    #    This is much slower than the 50 kHz PWM, which is fine.\n    #    The LC filter does the fast regulation; this loop does\n    #    slow DC setpoint tracking.\n    time.sleep_ms(5)\n"
+  }
+}
+```

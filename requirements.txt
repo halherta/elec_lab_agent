@@ -1,0 +1,20 @@
+# Electronics Lab Agent - Python Requirements
+# Install with: pip install -r requirements.txt
+
+# Core document generation
+python-docx>=1.2.0
+lxml>=5.0.0
+latex2mathml>=3.77.0
+
+# UI
+gradio>=4.0.0
+
+# LLM providers
+anthropic>=0.40.0
+openai>=1.50.0
+google-generativeai>=0.8.0
+
+# Utilities
+python-dotenv>=1.0.0
+requests>=2.32.0
+sympy>=1.13.0
